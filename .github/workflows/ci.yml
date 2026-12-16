@@ -47,7 +47,7 @@ jobs:
         with:
           cache-version: 2
           extra-packages: |
-            any::devtools, any::pkgdown, any::rmarkdown, any::knitr, any::scplotter
+            any::devtools, any::pkgdown, any::rmarkdown, any::knitr, evmix@2.12
 
       - uses: r-lib/actions/check-r-package@v2
 
