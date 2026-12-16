@@ -20,7 +20,7 @@ Imports:
     httr,
     rlang
 Depends:
-    R (>= 3.5)
+    R (>= 4.5)
 LazyData: true
 Suggests:
     knitr,
