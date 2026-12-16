@@ -2,9 +2,6 @@
 
 export(EnrichIt)
 export(ParseGMT)
-importFrom(digest,digest)
-importFrom(httr,parse_url)
-importFrom(qvalue,qvalue)
 importFrom(rlang,"%||%")
 importFrom(stats,fisher.test)
 importFrom(stats,p.adjust)

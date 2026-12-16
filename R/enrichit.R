@@ -137,7 +137,6 @@ CheckUserList <- function(userlist, genesets, use_matched_only, show_all_unmatch
 #' @importFrom rlang %||%
 #' @importFrom stats p.adjust
 #' @importFrom tools file_path_sans_ext
-#' @importFrom qvalue qvalue
 EnrichIt <- function(
     userlist, dbs,
     method = ifelse(tolower(style[1]) == "enrichr", "fisher", "hypergeometric"),
@@ -233,7 +232,7 @@ EnrichIt <- function(
                 res <- res[res$Count > 0, , drop = FALSE]
             }
             res$p.adjust <- p.adjust(res$pvalue, method = padjust_method)
-            res$qvalue <- tryCatch(qvalue(p=res$pvalue, lambda=0.05, pi0.method="bootstrap")$qvalues, error = function(e) NA)
+            res$qvalue <- tryCatch(qvalue::qvalue(p=res$pvalue, lambda=0.05, pi0.method="bootstrap")$qvalues, error = function(e) NA)
             res <- res[
                 order(res$pvalue),
                 c("ID", "Description", "GeneRatio", "BgRatio", "pvalue", "p.adjust", "qvalue", "geneID", "Count", "Database"),
