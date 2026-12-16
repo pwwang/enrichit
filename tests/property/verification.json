@@ -1,0 +1,16 @@
+{
+ "repo": "enrichit",
+ "suite": {
+  "rc": 0,
+  "n": 5,
+  "wall_s": 1.25,
+  "failed": 0,
+  "errored": 0,
+  "skipped": 0,
+  "passing": 5
+ },
+ "collect_missing": [],
+ "checks": [],
+ "prefix_results": [],
+ "demonstrated": {}
+}
