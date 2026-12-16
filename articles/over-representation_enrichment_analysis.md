@@ -199,14 +199,14 @@ chea <- ParseGMT(library_name)
 #> Using cached file: /home/runner/.cache/R/enrichit/3d40e13b/ChEA_2022.gmt
 chea[1:2]
 #> $`BP1 19119308 ChIP-ChIP Hs578T Human`
-#>  [1] "CBR1"    "OR1A1"   "HTR1B"   "LAPTM5"  "ADAM21"  "HPSE2"   "SELE"   
-#>  [8] "CSF2RB"  "VEGFA"   "PTPRE"   "LSM7"    "IL2RA"   "MMP27"   "LGALS13"
-#> [15] "CCL4"    "ITGA9"   "CASQ1"   "TAC3"   
+#>  [1] "ADAM21"  "CASQ1"   "CBR1"    "CCL4"    "CSF2RB"  "HPSE2"   "HTR1B"  
+#>  [8] "IL2RA"   "ITGA9"   "LAPTM5"  "LGALS13" "LSM7"    "MMP27"   "OR1A1"  
+#> [15] "PTPRE"   "SELE"    "TAC3"    "VEGFA"  
 #> 
 #> $`FOXP1 22492998 ChIP-Seq STRATIUM Mouse`
-#>  [1] "MCTS2"   "PCSK2"   "BCL11B"  "ALMS1"   "ETFDH"   "PTEN"    "RLF"    
-#>  [8] "ACYP2"   "RXFP1"   "FOXP1"   "RPL36AL" "TMEM125" "TMX4"    "MGAT2"  
-#> [15] "IGFBP7"  "LDLR"
+#>  [1] "ACYP2"   "ALMS1"   "BCL11B"  "ETFDH"   "FOXP1"   "IGFBP7"  "LDLR"   
+#>  [8] "MCTS2"   "MGAT2"   "PCSK2"   "PTEN"    "RLF"     "RPL36AL" "RXFP1"  
+#> [15] "TMEM125" "TMX4"
 ```
 
 ## Enrichment analysis

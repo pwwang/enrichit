@@ -72,8 +72,9 @@ EnrichIt(
 
 ## Value
 
-A data frame with the results. When `style` is "enrichr", the columns
-are:
+A data frame with the results. When the user list shares no gene with a
+database, a zero-row data frame with the same columns is returned, with
+a warning. When `style` is "enrichr", the columns are:
 
 - Database: Name of the database
 
