@@ -60,16 +60,29 @@
 
 
 <dl><dt id="arg-userlist">userlist<a class="anchor" aria-label="anchor" href="#arg-userlist"></a></dt>
-<dd><p>Vector of user-provided genes</p></dd>
+<dd><p>Character vector of gene identifiers to test. Use the same
+identifier system as in <code>dbs</code> (for example, the packaged human GO/KEGG gene
+sets use human upper-case gene symbols). It must be non-empty to produce
+results. An empty vector, or one whose identifiers do not match any gene-set
+identifier, does not error: it warns (<code>[EnrichIt] User list is empty.</code> or
+<code>[EnrichIt] User list contains no genes that are in the gene sets.</code>) and
+returns an empty result. See the Value and Matching sections.</p></dd>
 
 
 <dt id="arg-dbs">dbs<a class="anchor" aria-label="anchor" href="#arg-dbs"></a></dt>
-<dd><p>List of gene sets or paths to GMT files
-It can be a vector of database names. You can set the names of the vector, which
-will be used as the database names.
-Otherwise a list is expected, where each element is a database (e.g. parsed from a gmt file).
-If a database is given directly (without a name), the expression of this argument will
-be used as the database name.</p></dd>
+<dd><p>Gene sets or database names/GMT paths. Accepted forms:</p><ul><li><p>A named list of databases, where each database is a named list of
+term-to-genes character vectors, e.g.
+<code>list(DB1 = list(TermA = c("G1", "G2"), TermB = c("G2", "G3")))</code>.</p></li>
+<li><p>A list whose elements are all character vectors, such as one named
+collection <code>list(YAP_CCN_panel = c("YAP1", "YAP2", "YAP3"))</code>. Such a
+list is wrapped automatically as one database, with one term per vector;
+the terms keep the vector names and the database name is derived from the
+expression passed as <code>dbs</code>.</p></li>
+<li><p>A character vector of database names accepted by <code><a href="FetchGMT.html">FetchGMT()</a></code> (built-in
+or Enrichr library names), URLs, or local GMT paths. Named elements use
+their names as database names; for unnamed elements the names are derived
+from <code><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename()</a></code> with a trailing <code>.gz</code> and the file extension removed.</p></li>
+</ul></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -111,7 +124,7 @@ or only those with at least one gene in the user list.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data frame with the results. When the user list shares no gene with a database, a zero-row data frame with the same columns is returned, with a warning.
+    <p>A data frame with the results. When the user list is empty or shares no gene with a database, a zero-row data frame with the same columns is returned for that database, with a warning. When every database is empty the overall result has zero rows; callers should check <code>nrow(result) == 0</code>.
 When <code>style</code> is "enrichr", the columns are:</p><ul><li><p>Database: Name of the database</p></li>
 <li><p>Term: Name of the term</p></li>
 <li><p>Overlap: Number of genes in the user list and the gene set</p></li>
@@ -132,6 +145,17 @@ When <code>style</code> is "enrichr", the columns are:</p><ul><li><p>Database: N
 <li><p>geneID: Genes in the user list that are also in the gene set</p></li>
 <li><p>Database: Name of the database</p></li>
 </ul></div>
+    <div class="section level2">
+    <h2 id="matching">Matching<a class="anchor" aria-label="anchor" href="#matching"></a></h2>
+
+
+<p>Gene identifiers are matched literally, so matching is case- and
+species-sensitive. For example, mouse symbols such as <code>Prg4</code> do not match
+the packaged human GO/KEGG libraries, which use human upper-case symbols
+(<code>PRG4</code>). <code>style = "clusterProfiler"</code> defaults <code>use_matched_only = TRUE</code>,
+so only matched genes count and a user list with no shared identifiers
+yields zero rows (with a warning).</p>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

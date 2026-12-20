@@ -22,16 +22,36 @@ EnrichIt(
 
 - userlist:
 
-  Vector of user-provided genes
+  Character vector of gene identifiers to test. Use the same identifier
+  system as in `dbs` (for example, the packaged human GO/KEGG gene sets
+  use human upper-case gene symbols). It must be non-empty to produce
+  results. An empty vector, or one whose identifiers do not match any
+  gene-set identifier, does not error: it warns
+  (`[EnrichIt] User list is empty.` or
+  `[EnrichIt] User list contains no genes that are in the gene sets.`)
+  and returns an empty result. See the Value and Matching sections.
 
 - dbs:
 
-  List of gene sets or paths to GMT files It can be a vector of database
-  names. You can set the names of the vector, which will be used as the
-  database names. Otherwise a list is expected, where each element is a
-  database (e.g. parsed from a gmt file). If a database is given
-  directly (without a name), the expression of this argument will be
-  used as the database name.
+  Gene sets or database names/GMT paths. Accepted forms:
+
+  - A named list of databases, where each database is a named list of
+    term-to-genes character vectors, e.g.
+    `list(DB1 = list(TermA = c("G1", "G2"), TermB = c("G2", "G3")))`.
+
+  - A list whose elements are all character vectors, such as one named
+    collection `list(YAP_CCN_panel = c("YAP1", "YAP2", "YAP3"))`. Such a
+    list is wrapped automatically as one database, with one term per
+    vector; the terms keep the vector names and the database name is
+    derived from the expression passed as `dbs`.
+
+  - A character vector of database names accepted by
+    [`FetchGMT()`](https://pwwang.github.io/enrichit/reference/FetchGMT.md)
+    (built-in or Enrichr library names), URLs, or local GMT paths. Named
+    elements use their names as database names; for unnamed elements the
+    names are derived from
+    [`basename()`](https://rdrr.io/r/base/basename.html) with a trailing
+    `.gz` and the file extension removed.
 
 - method:
 
@@ -72,9 +92,11 @@ EnrichIt(
 
 ## Value
 
-A data frame with the results. When the user list shares no gene with a
-database, a zero-row data frame with the same columns is returned, with
-a warning. When `style` is "enrichr", the columns are:
+A data frame with the results. When the user list is empty or shares no
+gene with a database, a zero-row data frame with the same columns is
+returned for that database, with a warning. When every database is empty
+the overall result has zero rows; callers should check
+`nrow(result) == 0`. When `style` is "enrichr", the columns are:
 
 - Database: Name of the database
 
@@ -115,3 +137,12 @@ When `style` is "clusterProfiler", the columns are:
 - geneID: Genes in the user list that are also in the gene set
 
 - Database: Name of the database
+
+## Matching
+
+Gene identifiers are matched literally, so matching is case- and
+species-sensitive. For example, mouse symbols such as `Prg4` do not
+match the packaged human GO/KEGG libraries, which use human upper-case
+symbols (`PRG4`). `style = "clusterProfiler"` defaults
+`use_matched_only = TRUE`, so only matched genes count and a user list
+with no shared identifiers yields zero rows (with a warning).
