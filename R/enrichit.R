@@ -104,13 +104,26 @@ CheckUserList <- function(userlist, genesets, use_matched_only, show_all_unmatch
 
 #' Perform enrichment analysis
 #'
-#' @param userlist Vector of user-provided genes
-#' @param dbs List of gene sets or paths to GMT files
-#' It can be a vector of database names. You can set the names of the vector, which
-#' will be used as the database names.
-#' Otherwise a list is expected, where each element is a database (e.g. parsed from a gmt file).
-#' If a database is given directly (without a name), the expression of this argument will
-#' be used as the database name.
+#' @param userlist Character vector of gene identifiers to test. Use the same
+#' identifier system as in `dbs` (for example, the packaged human GO/KEGG gene
+#' sets use human upper-case gene symbols). It must be non-empty to produce
+#' results. An empty vector, or one whose identifiers do not match any gene-set
+#' identifier, does not error: it warns (`[EnrichIt] User list is empty.` or
+#' `[EnrichIt] User list contains no genes that are in the gene sets.`) and
+#' returns an empty result. See the Value and Matching sections.
+#' @param dbs Gene sets or database names/GMT paths. Accepted forms:
+#' * A named list of databases, where each database is a named list of
+#'   term-to-genes character vectors, e.g.
+#'   `list(DB1 = list(TermA = c("G1", "G2"), TermB = c("G2", "G3")))`.
+#' * A list whose elements are all character vectors, such as one named
+#'   collection `list(YAP_CCN_panel = c("YAP1", "YAP2", "YAP3"))`. Such a
+#'   list is wrapped automatically as one database, with one term per vector;
+#'   the terms keep the vector names and the database name is derived from the
+#'   expression passed as `dbs`.
+#' * A character vector of database names accepted by `FetchGMT()` (built-in
+#'   or Enrichr library names), URLs, or local GMT paths. Named elements use
+#'   their names as database names; for unnamed elements the names are derived
+#'   from `basename()` with a trailing `.gz` and the file extension removed.
 #' @param method Method for computing p-value, either "fisher" or "hypergeometric"
 #' When `style` is "enrichr", the method defaults to "fisher".
 #' When `style` is "clusterProfiler", the method defaults to "hypergeometric".
@@ -130,7 +143,7 @@ CheckUserList <- function(userlist, genesets, use_matched_only, show_all_unmatch
 #' @param style Style of the output, either "enrichr" or "clusterProfiler"
 #' @param return_all Logical, whether to return all results (all gene sets in dbs)
 #' or only those with at least one gene in the user list.
-#' @returns A data frame with the results. When the user list shares no gene with a database, a zero-row data frame with the same columns is returned, with a warning.
+#' @returns A data frame with the results. When the user list is empty or shares no gene with a database, a zero-row data frame with the same columns is returned for that database, with a warning. When every database is empty the overall result has zero rows; callers should check `nrow(result) == 0`.
 #' When `style` is "enrichr", the columns are:
 #' * Database: Name of the database
 #' * Term: Name of the term
@@ -153,6 +166,14 @@ CheckUserList <- function(userlist, genesets, use_matched_only, show_all_unmatch
 #' * qvalue: Q-value from the enrichment test
 #' * geneID: Genes in the user list that are also in the gene set
 #' * Database: Name of the database
+#'
+#' @section Matching:
+#' Gene identifiers are matched literally, so matching is case- and
+#' species-sensitive. For example, mouse symbols such as `Prg4` do not match
+#' the packaged human GO/KEGG libraries, which use human upper-case symbols
+#' (`PRG4`). `style = "clusterProfiler"` defaults `use_matched_only = TRUE`,
+#' so only matched genes count and a user list with no shared identifiers
+#' yields zero rows (with a warning).
 #' @export
 #' @importFrom rlang %||%
 #' @importFrom stats p.adjust
