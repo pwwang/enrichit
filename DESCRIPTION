@@ -23,6 +23,7 @@ Depends:
     R (>= 4.5)
 LazyData: true
 Suggests:
+    testthat,
     knitr,
     rmarkdown,
     scplotter,
