@@ -2,12 +2,11 @@
 
 export(EnrichIt)
 export(ParseGMT)
-importFrom(digest,digest)
-importFrom(httr,parse_url)
-importFrom(qvalue,qvalue)
 importFrom(rlang,"%||%")
-importFrom(stats,fisher.test)
-importFrom(stats,p.adjust)
-importFrom(stats,phyper)
+importFrom(stats,
+  fisher.test,
+  p.adjust,
+  phyper
+)
 importFrom(tools,file_path_sans_ext)
 importFrom(utils,download.file)

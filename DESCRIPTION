@@ -1,6 +1,6 @@
 Package: enrichit
 Title: Gene Set Over-Representation Enrichment Analysis
-Version: 0.0.4
+Version: 0.1.0
 Authors@R:
     person("Panwen", "Wang", email = "pwwang@pwwang.com", role = c("aut", "cre"))
 Description: Provides tools for gene set enrichment analysis using Fisher's exact test
@@ -12,7 +12,7 @@ Encoding: UTF-8
 URL: https://github.com/pwwang/enrichit
     https://pwwang.github.io/enrichit/
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
+Config/testthat/edition: 3
 Imports:
     stats,
     digest,
@@ -20,14 +20,15 @@ Imports:
     httr,
     rlang
 Depends:
-    R (>= 3.5)
+    R (>= 4.5)
 LazyData: true
 Suggests:
-    testthat,
     knitr,
     rmarkdown,
     scplotter,
-    ggwordcloud
+    ggwordcloud,
+    testthat (>= 3.0.0)
 Remotes:
     pwwang/scplotter
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.0

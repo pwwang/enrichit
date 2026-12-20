@@ -52,7 +52,7 @@ checking will be done to see if userlist and genes from dbs are in the vector.}
 or only those with at least one gene in the user list.}
 }
 \value{
-A data frame with the results.
+A data frame with the results. When the user list shares no gene with a database, a zero-row data frame with the same columns is returned, with a warning.
 When \code{style} is "enrichr", the columns are:
 \itemize{
 \item Database: Name of the database

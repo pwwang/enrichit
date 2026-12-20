@@ -40,6 +40,24 @@ ComputePValue <- function(k, M, n, N, method = c("fisher", "hypergeometric")) {
 }
 
 
+EmptyResult <- function(style) {
+    if (style == "enrichr") {
+        return(data.frame(
+            Term = character(), Overlap = character(), P.value = numeric(),
+            Adjusted.P.value = numeric(), Odds.Ratio = numeric(),
+            Combined.Score = numeric(), Genes = character(), Rank = integer(),
+            Database = character(), stringsAsFactors = FALSE
+        ))
+    }
+    data.frame(
+        ID = character(), Description = character(), GeneRatio = character(),
+        BgRatio = character(), pvalue = numeric(), p.adjust = numeric(),
+        qvalue = numeric(), geneID = character(), Count = integer(),
+        Database = character(), stringsAsFactors = FALSE
+    )
+}
+
+
 #' Check user list against gene sets
 #'
 #' @param userlist Vector of user-provided genes
@@ -55,9 +73,14 @@ ComputePValue <- function(k, M, n, N, method = c("fisher", "hypergeometric")) {
 CheckUserList <- function(userlist, genesets, use_matched_only, show_all_unmatched = FALSE) {
     gs <- unique(unlist(genesets))
     if (length(userlist) == 0) {
-        stop("[EnrichIt] User list is empty.")
+        warning("[EnrichIt] User list is empty.")
+        return(character(0))
     }
     userlist <- unique(userlist)
+    if (!any(userlist %in% gs)) {
+        warning("[EnrichIt] User list contains no genes that are in the gene sets.")
+        return(character(0))
+    }
     unmatched <- setdiff(userlist, gs)
     if (length(unmatched) > 0) {
         if (isFALSE(show_all_unmatched)) {
@@ -74,9 +97,6 @@ CheckUserList <- function(userlist, genesets, use_matched_only, show_all_unmatch
     }
     if (isTRUE(use_matched_only)) {
         userlist <- intersect(userlist, gs)
-    }
-    if (length(userlist) == 0) {
-        stop("[EnrichIt] User list contains no genes that are in the gene sets.")
     }
     return(userlist)
 }
@@ -110,7 +130,7 @@ CheckUserList <- function(userlist, genesets, use_matched_only, show_all_unmatch
 #' @param style Style of the output, either "enrichr" or "clusterProfiler"
 #' @param return_all Logical, whether to return all results (all gene sets in dbs)
 #' or only those with at least one gene in the user list.
-#' @returns A data frame with the results.
+#' @returns A data frame with the results. When the user list shares no gene with a database, a zero-row data frame with the same columns is returned, with a warning.
 #' When `style` is "enrichr", the columns are:
 #' * Database: Name of the database
 #' * Term: Name of the term
@@ -137,7 +157,6 @@ CheckUserList <- function(userlist, genesets, use_matched_only, show_all_unmatch
 #' @importFrom rlang %||%
 #' @importFrom stats p.adjust
 #' @importFrom tools file_path_sans_ext
-#' @importFrom qvalue qvalue
 EnrichIt <- function(
     userlist, dbs,
     method = ifelse(tolower(style[1]) == "enrichr", "fisher", "hypergeometric"),
@@ -174,6 +193,9 @@ EnrichIt <- function(
         background <- background %||% ifelse(style == "enrichr", max(20000, db_gene_count), db_gene_count)
         # background <- 10922
         ul <- CheckUserList(userlist, db, use_matched_only = use_matched_only)
+        if (length(ul) == 0) {
+            return(EmptyResult(style))
+        }
         res <- lapply(seq_along(db), function(i) {
             term_name <- names(db)[i]
             genes <- db[[term_name]]
@@ -233,7 +255,7 @@ EnrichIt <- function(
                 res <- res[res$Count > 0, , drop = FALSE]
             }
             res$p.adjust <- p.adjust(res$pvalue, method = padjust_method)
-            res$qvalue <- tryCatch(qvalue(p=res$pvalue, lambda=0.05, pi0.method="bootstrap")$qvalues, error = function(e) NA)
+            res$qvalue <- tryCatch(qvalue::qvalue(p=res$pvalue, lambda=0.05, pi0.method="bootstrap")$qvalues, error = function(e) NA)
             res <- res[
                 order(res$pvalue),
                 c("ID", "Description", "GeneRatio", "BgRatio", "pvalue", "p.adjust", "qvalue", "geneID", "Count", "Database"),

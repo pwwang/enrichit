@@ -22,9 +22,7 @@
 #' @return The path to the GMT file (local, built-in, or cached).
 #' If `gmtpath` is a URL or Enrichr library, the file is downloaded to a cache
 #' directory if not already present and the path to the cached file is returned.
-#' @importFrom digest digest
 #' @importFrom utils download.file
-#' @importFrom httr parse_url
 #' @importFrom rlang %||%
 #' @importFrom tools file_path_sans_ext
 #' @keywords internal
@@ -87,13 +85,13 @@ FetchGMT <- function(gmtpath) {
         # Use a persistent user cache directory
         cache_dir <- tools::R_user_dir("enrichit", which = "cache")
         # Generate a unique filename based on the URL hash
-        file_hash <- substr(digest(gmtpath, algo = "md5"), 1, 8)
+        file_hash <- substr(digest::digest(gmtpath, algo = "md5"), 1, 8)
         cache_dir <- file.path(cache_dir, file_hash)
         if (!dir.exists(cache_dir)) {
             dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
         }
         # Parse the URL to get the libraryName
-        parsed_url <- parse_url(gmtpath)
+        parsed_url <- httr::parse_url(gmtpath)
         library_name <- parsed_url$query$libraryName %||% file_path_sans_ext(sub("\\.gz$", "", basename(gmtpath)))
 
         # Create the target file path
